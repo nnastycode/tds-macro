@@ -1,5 +1,5 @@
 # Ultimate Macro
-Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty | Discord Server: discord.gg/DQnc2JDJtr
+Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, runt by https://discord.com/users/1091284301359890463
 
 <div align="center">
   
