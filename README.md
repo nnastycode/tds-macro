@@ -1,12 +1,12 @@
-<div align="center">
-# Ultimate Macro
-  
+<div align="center">  
+<h1>Ultimate Macro</h1>
 Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, run by [Darksen](https://discord.com/users/1091284301359890463)
 
 [![][discord-shield]][discord-link]
 [![][latest-release-shield]][latest-release-link]
 [![][downloads-shield]][downloads-link]
 
+<br>
 
 <!-- links -->
 [latest-release-shield]: https://img.shields.io/github/v/release/nnastycode/tds-macro?logo=github&label=Release&color=%23181717
