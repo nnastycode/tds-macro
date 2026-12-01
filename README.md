@@ -1,6 +1,6 @@
 <div align="center">  
 <h1>Ultimate Macro</h1>
-Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, run by [Darksen](https://discord.com/users/1091284301359890463)
+<p>Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, run by [Darksen](https://discord.com/users/1091284301359890463)</p>
 
 [![][discord-shield]][discord-link]
 [![][latest-release-shield]][latest-release-link]
