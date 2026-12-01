@@ -5,6 +5,7 @@ Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, r
 
 [![][discord-shield]][discord-link]
 [![][latest-release-shield]][latest-release-link]
+[![][downloads-shield]][downloads-link]
 
 
 <!-- links -->
