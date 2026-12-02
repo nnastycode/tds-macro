@@ -27,7 +27,7 @@ For the macro to work properly, you need to follow a few rules. You can check ou
 
 # 🌎 Community
 
-![Portuguese theme preview](http://invidget.switchblade.xyz/2FB8wDG?language=pt) <!-- test -->
+![Portuguese theme preview](http://invidget.switchblade.xyz/DQnc2JDJtr?language=pt) <!-- test -->
 
 <!-- links -->
 [latest-release-shield]: https://img.shields.io/github/v/release/nnastycode/tds-macro?logo=github&label=Release&color=%23181717
