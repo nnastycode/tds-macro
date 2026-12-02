@@ -29,7 +29,7 @@ For the macro to work properly, you need to follow a few rules. You can check ou
 
 <a href="https://discord.gg/DQnc2JDJtr">
   <picture>
-    <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/DQnc2JDJtr?language=en"> <!-- dark theme -->
+    <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/ultmacro?language=en"> <!-- dark theme -->
   </picture>
 </a>
 
