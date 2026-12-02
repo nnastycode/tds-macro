@@ -1,12 +1,34 @@
 <div align="center">  
-<h1>Ultimate Macro</h1>
-<p>Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty, run by [Darksen](https://discord.com/users/1091284301359890463)</p>
+<h1> Ultimate Macro</h1>
+The Best Macro for Tower Defense Simulator on Roblox, written in AHK. Simple, Safe, Stable.
+<hr>
+</div>
+
+Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty. Created, owned and run by [Darksen](https://discord.com/users/1091284301359890463). Don't forget to check out this repository to not miss any future updates!
 
 [![][discord-shield]][discord-link]
 [![][latest-release-shield]][latest-release-link]
 [![][downloads-shield]][downloads-link]
 
-<br>
+<hr>
+
+# 🛠️ Installation
+- Make sure to have [AutoHotkey v2](https://autohotkey.com) installed on your PC.
+1. Download the ``TDS_Macro.zip`` from the [latest release][latest-release-link].
+2. **Extract the zip** into a folder. 
+3. Open the folder and run ``Main.ahk``, now you can see the interface!
+# 🔍 Setup Guide
+For the macro to work properly, you need to follow a few rules. You can check out the complete [guide](https://github.com/nnastycode/tds-macro/blob/main/GUIDE.md) or [watch a video tutorial](https://youtube.com/@darksenn) on how to set it up instead.
+
+
+# 🌎 Community
+
+<a href="https://discord.gg/DQnc2JDJtr">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://discord.com/widget?id=1254716837183225917&theme=dark">
+    <img alt="discord-invite-widget" width=500 src="https://discord.com/widget?id=1254716837183225917&theme=dark">
+  </picture>
+</a>
 
 <!-- links -->
 [latest-release-shield]: https://img.shields.io/github/v/release/nnastycode/tds-macro?logo=github&label=Release&color=%23181717
