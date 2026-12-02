@@ -18,7 +18,7 @@ Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty. C
 - **Full Automation:** Select any .strat file, click "Start", and the macro will play TDS and farm any currency for you until you stop it!
 - **Simple & Friendly:** Clean interface, easy to set up. 
 - **Monitoring:** Connect a Discord Bot or Webhook to monitor your earnings, or even control the macro while you're away from your PC!
-- **100% Safe:** Nothing is injected into Roblox. The macro uses your screen to find images and OCR to read text. Also, if anyone's wondering, TDS allows macros!
+- **100% Safe:** Nothing is injected into Roblox. The macro uses your screen to find images and OCR to read text. Also, if anyone's wondering, TDS allows macros! (though it can get you removed from leaderboards)
 
  
 # 🛠️ Installation
