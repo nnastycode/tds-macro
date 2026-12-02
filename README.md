@@ -27,7 +27,12 @@ For the macro to work properly, you need to follow a few rules. You can check ou
 
 # 🌎 Community
 
-![Portuguese theme preview](http://invidget.switchblade.xyz/ultmacro?language=en) <!-- test -->
+<a href="https://discord.gg/DQnc2JDJtr">
+  <picture>
+    <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/DQnc2JDJtr?language=en"> <!-- dark theme -->
+  </picture>
+</a>
+
 
 <!-- links -->
 [latest-release-shield]: https://img.shields.io/github/v/release/nnastycode/tds-macro?logo=github&label=Release&color=%23181717
