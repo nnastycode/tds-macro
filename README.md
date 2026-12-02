@@ -29,6 +29,7 @@ For the macro to work properly, you need to follow a few rules. You can check ou
 We have a Discord Server! [Join us!](https://discord.gg/DQnc2JDJtr)
 
 All news, communication, giveaways, and troubleshooting are there!
+
 <a href="https://discord.gg/DQnc2JDJtr">
   <picture>
     <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/ultmacro?language=en"> <!-- dark theme -->
