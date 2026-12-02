@@ -14,16 +14,21 @@ Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty. C
 
 </div>
 
-<hr>
+# ✨ Features
+- **Full Automation:** Select any .strat file, click "Start", and the macro will play TDS and farm any currency for you until you stop it!
+- **Simple & Friendly:** Clean interface, easy to set up. 
+- **Monitoring:** Connect a Discord Bot or Webhook to monitor your earnings, or even control the macro while you're away from your PC!
+- **100% Safe:** Nothing is injected into Roblox. The macro uses your screen to find images and OCR to read text. Also, if anyone's wondering, TDS allows macros!
 
+ 
 # 🛠️ Installation
 - Make sure to have [AutoHotkey v2](https://autohotkey.com) installed on your PC.
-1. Download the ``TDS_Macro.zip`` from the [latest release][latest-release-link].
+1. Download ``TDS_Macro.zip`` from the [latest release][latest-release-link].
 2. **Extract the zip** into a folder. 
 3. Open the folder and run ``Main.ahk``. Now you can see the interface!
 # 🔍 Setup Guide
 For the macro to work properly, you need to follow a few rules. 
-You can check out the complete [guide](https://github.com/nnastycode/tds-macro/blob/main/GUIDE.md) or [watch a video tutorial](https://youtube.com/@darksenn) on how to set it up instead.
+  - You can check out the complete [guide](https://github.com/nnastycode/tds-macro/blob/main/GUIDE.md) or [watch a video tutorial](https://youtube.com/@darksenn) on how to set it up instead.
 
 
 # 🌎 Community
@@ -37,17 +42,22 @@ All news, communication, giveaways, and troubleshooting are there!
   </picture>
 </a>
 
+
+#### Check out my [YouTube channel](https://www.youtube.com/@darksenn) for video guides, showcases, and macro updates!
+
+*Subscribe :)*
+
 # 🐛 Contributing
 Ultimate Macro is a completely open-source project. Anyone can check the code, fork it, and more.
-You can help find and fix bugs or suggest ideas on GitHub, or in our Discord server.
-[Discord Server!](https://discord.gg/DQnc2JDJtr)
 
-# ✨ Support
-⭐ If you are enjoying Ultimate Macro, please consider giving this repository a **star** - this means a lot to me!
+You can help find and fix bugs or suggest ideas on GitHub, or in our
+[Discord Server!](https://discord.gg/DQnc2JDJtr) 🐛
+
+# 🌠 Support
+If you are enjoying Ultimate Macro, please consider giving this repository a **⭐ Star** - this means a lot to me!
 
 If you want to support me financially, you can make a donation [here](https://donationalerts.com/r/darksen1).
 
-<hr>
 
 <!-- links -->
 [latest-release-shield]: https://img.shields.io/github/v/release/nnastycode/tds-macro?logo=github&label=Release&color=%23181717
