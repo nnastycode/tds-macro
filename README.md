@@ -38,7 +38,7 @@ All news, communication, giveaways, and troubleshooting are there!
 
 <a href="https://discord.gg/DQnc2JDJtr">
   <picture>
-    <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/ultmacro?language=en"> <!-- dark theme -->
+    <img alt="discord-invite-widget" width=500 src="https://invidget.switchblade.xyz/ultmacro?language=en">
   </picture>
 </a>
 
