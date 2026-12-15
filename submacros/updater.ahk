@@ -8,7 +8,7 @@ if (A_LineFile = A_ScriptFullPath) {
 CheckForUpdate(currentVer) {
     try {
         whr := ComObject("WinHttp.WinHttpRequest.5.1")
-        whr.Open("GET", "https://api.github.com/repos/DarksenDev/tds-macro/releases/latest", false)
+        whr.Open("GET", "https://api.github.com/repos/nnastycode/tds-macro/releases/latest", false)
         whr.Send()
         
         if (whr.Status = 200) {
