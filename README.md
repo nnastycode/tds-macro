@@ -4,7 +4,7 @@ The Best Macro for Tower Defense Simulator on Roblox, written in AHK. Simple, Sa
 <hr>
 </div>
 
-Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty. Created, owned and run by [Darksen](https://discord.com/users/1091284301359890463). Don't forget to check out this repository to not miss any future updates!
+Official Repository for the Ultimate Macro for TDS on Roblox. Created, owned and run by [Darksen](https://discord.com/users/1091284301359890463). Don't forget to check out this repository to not miss any future updates!
 
 <div align="center">  
   
