@@ -67,8 +67,6 @@ timeout /t 2 >nul
 
 if exist "%MACRO_DIR%\Main.ahk" (
     start "" "%MACRO_DIR%\Main.ahk"
-) else if exist "%MACRO_DIR%\ultimate_macro.exe" (
-    start "" "%MACRO_DIR%\ultimate_macro.exe"
 )
 
 exit /b 0
