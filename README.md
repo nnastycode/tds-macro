@@ -28,7 +28,7 @@ Official Repository for the Ultimate Macro for TDS on Roblox. Currently empty. C
 3. Open the folder and run ``Main.ahk``. Now you can see the interface!
 # 🔍 Setup Guide
 For the macro to work properly, you need to follow a few rules. 
-  - You can check out the complete [guide](https://github.com/nnastycode/tds-macro/blob/main/GUIDE.md) on how to set it up instead.
+  - You can check out the complete [guide](https://github.com/nnastycode/tds-macro/blob/main/GUIDE.md) on how to set it up.
 
 
 # 🌎 Community
