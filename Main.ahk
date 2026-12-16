@@ -4283,9 +4283,9 @@ RunStrategy(stratFile := "", skipRestart := false) {
     }
 
     if (!IsRestarting) {
-        CheckTheMapF()
+        aligned := CheckTheMapF()
         if (!InArray(SpecialMaps, gamemap)) {
-            AlignCamera()
+            AlignCamera(true, false, true, !aligned)
         }
     }
 
@@ -6123,6 +6123,11 @@ CheckTheMapF() {
 
     modifiers_str := (modifiers is Array) ? Join(modifiers) : String(modifiers)
 
+    specialMap := false
+    if (InArray(SpecialMaps, gamemap)) {
+        specialMap := true
+    }
+
     if (FileExist("Resources\Maps\" . gamemap . ".png") && CheckTheMap = 1 && !InArray(SpecialMaps, gamemap) && !RegExMatch(modifiers_str, "i)fog"))
     {
         AlignCamera(false, false, false)
@@ -6148,13 +6153,20 @@ CheckTheMapF() {
             Sleep 300
             SafeReload()
         }
+
+        if (!specialMap) {
+            return true
+        }
     }
 
-    if (InArray(SpecialMaps, gamemap)) {
+    if (specialMap) {
         functionName := gamemap . "Path"
 
         %functionName%() 
+        return true
     }
+
+    return false
 }
 
 ApplyModifiers() {
@@ -6220,8 +6232,8 @@ ClickReady() {
         } else {
             LogToConsole("Failed to press the ready button, retrying...")
             if PixelSearch(&fx, &fy, Round(w*0.4),Round(h*0.05), Round(w*0.7), Round(h*0.35), 0x2BEB00, 2) {
-                readyX := fx
-                readyY := fy
+                readyX := fx+Random(0,40)
+                readyY := fy+Random(0,10)
                 continue
             } else {
                 break
@@ -6322,8 +6334,8 @@ activateTimescale() {
     }
 }
 
-AlignCamera(move := true, skipZoom := false, log := true) {
-    global MoveEnabled, MoveDirection, MoveDuration, IsRestarting, MouseDelay
+AlignCamera(move := true, skipZoom := false, log := true, align := true) {
+    global
     if (IsRestarting)
         return
     if (log) {
@@ -6333,13 +6345,15 @@ AlignCamera(move := true, skipZoom := false, log := true) {
 
     getRobloxPos(&rx, &ry, &rw, &rh)
 
-    MouseMove(rw/2, rh/2.5)
-    Sleep 50
-    SendInput "{RButton down}"
-    Sleep 30
-    MouseMove(0, rh/8,, "R")
-    Sleep 25
-    SendInput "{RButton Up}"
+    if (align) {
+        MouseMove(rw/2, rh/2.5)
+        Sleep 50
+        SendInput "{RButton down}"
+        Sleep 30
+        MouseMove(0, rh/8,, "R")
+        Sleep 25
+        SendInput "{RButton Up}"
+    }
 
     If (!skipZoom) {
         Send "{WheelDown 30}"
@@ -6351,6 +6365,7 @@ AlignCamera(move := true, skipZoom := false, log := true) {
         SendEvent("{" MoveDirection " up}")
     }
 }
+
 
 getSlots() {
     static cachedSlotsState := ""
