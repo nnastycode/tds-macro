@@ -45,7 +45,7 @@ if (A_PtrSize == 4) {
 
 command_buffer := []
 
-ver := "1.3.3a"
+ver := "1.3.4"
 
 A_MaxHotkeysPerInterval := 9999
 
@@ -185,6 +185,8 @@ if (TimeScaleMode = "1.5x") {
     UseTimeScale := true,  TimeScaleMultiplier := 1.5
 } else if (TimeScaleMode = "2x") {
     UseTimeScale := true,  TimeScaleMultiplier := 2
+} else if (TimeScaleMode = "1x") {
+    UseTimeScale := true,  TimeScaleMultiplier := 1
 } else {
     UseTimeScale := false, TimeScaleMultiplier := 1
 }
@@ -193,7 +195,7 @@ global UpgradeDelay := IniRead(SettingsFile, "Options", "UpgradeDelay", 200)
 
 global gamemap := "", difficulty := "", requiredTowers := ""
 global autoChain := "OFF", autoCaravan := "OFF", autoDropTheBeat := "OFF"
-global Commander := false, AutoSkip := "ON", AbilitySpam := "ON"
+global Commander := false, AutoSkip := "ON", AbilitySpam := "ON", timescale := false, canSkip := true
 
 global SpecialMaps := ["Simplicity", "Cataclysm"]
 
@@ -934,7 +936,7 @@ for index, strat in LoadedStrats {
 
 
     ChildGui.SetFont("s11 Bold cWhite", "Segoe UI")
-    ChildGui.Add("Text", "x" (C1X + 15) " y" (C1Y + 12) " +BackgroundTrans", strat.title != "" ? strat.title : "Unknown Strat")
+    ChildGui.Add("Text", "x" (C1X + 15) " y" (C1Y + 12) " +BackgroundTrans", strat.title != "" ? strat.title : strat.fileName)
  
     ChildGui.SetFont("s9 w500 c7E848E", "Segoe UI")
     helpDl1 := ChildGui.Add("Text", "x" (C1X + 580) " y" (C1Y + 10) " +BackgroundTrans", "?") 
@@ -1363,7 +1365,7 @@ PotatoModeCtrl.Value := (PotatoMode = 1)
 
 MainGui.SetFont("s9 w400 cAAAAAA")
 global Tab1_Lbl3 := MainGui.Add("Text", "x530 y220 w100 h20 Hidden BackgroundTrans", "Timescale:")
-global TimeScaleModeCtrl := MainGui.Add("DropDownList", "x595 y216 w80 Hidden", ["OFF","1.5x","2x"])
+global TimeScaleModeCtrl := MainGui.Add("DropDownList", "x595 y216 w80 Hidden", ["OFF","1x","1.5x","2x"])
 TimeScaleModeCtrl.Text := TimeScaleMode
 
 MainGui.SetFont("s9 w400 cAAAAAA")
@@ -3124,6 +3126,8 @@ ChangeTargets(towerID, target) {
 CloneTower(towerId, x, y, wait := 0) {
     global Towers, unfocusX, unfocusY, LastOpenedTowerID, CancelPlacementKey, HologramKey, Recording,canUseAbility
 
+    LastOpenedTowerID := ""
+
     if (!Towers.Has(towerID)) {
         LogToConsole("Tower " towerID " not found!")
         return false
@@ -3862,6 +3866,9 @@ SaveAllSettings(ctrl, *) {
     } else if (TimeScaleMode = "2x") {
         UseTimeScale := true
         TimeScaleMultiplier := 2
+    } else if (TimeScaleMode = "1x") {
+        UseTimeScale := true
+        TimeScaleMultiplier := 1
     } else {
         UseTimeScale := false
         TimeScaleMultiplier := 1
@@ -4289,6 +4296,7 @@ RunStrategy(stratFile := "", skipRestart := false) {
         }
     }
 
+    timescale := TimeScaleMultiplier
     activateTimescale()
 
     ClickReady()
@@ -4297,7 +4305,7 @@ RunStrategy(stratFile := "", skipRestart := false) {
 }
 
 PlayStrategy() {
-    global canUseAbility, MultiplayerEnabled, StateFile
+    global
 
     IniWrite(A_TickCount, StateFile, "State", "TimeWhenStartedPlaying")
     SetTimer(UseAbilities, 750)
@@ -4334,6 +4342,11 @@ PlayStrategy() {
             i++
         } else if RegExMatch(step, "i)SpawnTower\s*\(.*\)") {
             ExecuteStep(step)
+            i++
+        } else if RegExMatch(step, "^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*$", &m) {
+            var := m[1]
+            val := Trim(m[2], ' "`'')
+            %var% := IsNumber(val) ? Number(val) : val
             i++
         } else {
             try {
@@ -4384,7 +4397,6 @@ ExecuteStep(step) {
         ChangeTargets(Trim(m[1]), Trim(m[2]))
         return
     }
-
 
     if RegExMatch(step, "i)CloneTower\s*\(\s*([^,]+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", &m) {
         CloneTower(Trim(m[1]), Integer(m[2]), Integer(m[3]), 0)
@@ -4539,11 +4551,7 @@ EquipTowers(towers) {
 
     Click(srchX, srchY)
     Sleep(150)
-    if (A_KeyDelay < 5) {
-    SendInput("Sniper")
-    } else {
-        SendText("Sniper")
-    }
+    Clipboard("Sniper")
     Sleep(400)
     Click(srchX+10, ScaleY(409))
     Sleep(500)
@@ -4645,11 +4653,7 @@ EquipTowers(towers) {
 
         kdelay := A_KeyDelay
         changedDelay := false
-        if (A_KeyDelay < 5) {
-        SendInput(towerToEnter)
-        } else {
-            SendText(towerToEnter)
-        }
+        Clipboard(towerToEnter)
         Sleep(500)
         Click(srchX+10, ScaleY(409))
         Sleep(500)
@@ -4728,309 +4732,6 @@ EquipTowers(towers) {
     LogToConsole("Successfully equipped towers: " towers, true, false)
     IniWrite(1, StateFile, "State", "Equipped")
 }
-
-; EquipTowers(towers) { this is faster , but ill keep the previous one cuz i think it is more stable than this
-;     getRobloxPos(,,&rw,&rh)
-
-;     LogToConsole("Equipping towers: " towers)
-
-;     savedCloseX := 0
-;     savedCloseY := 0
-
-;     closeChat()
-;     Sleep(600)
-
-;     maxAttempts := 3
-;     openedMenu := false
-
-;     Loop maxAttempts {
-;         itemsClicked := false
-;         StartTime := A_TickCount
-;         W := Round(rw * 0.3)
-;         H := rh - 0
-
-;         Loop {
-;             resItems := AdvancedImageSearch("Resources\items.png", 0, 0, W, H)
-;             if (resItems.status == "success" && resItems.score > 0.56) {
-;                 fx := resItems.x
-;                 fy := resItems.y
-;                 MouseMove(fx, fy + ScaleY(7), A_DefaultMouseSpeed + 1)
-;                 Sleep(100)
-;                 MouseClick()
-;                 itemsClicked := true
-;                 break
-;             } 
-;             if (A_TickCount - StartTime > 5000) {
-;                 break
-;             }
-;             Sleep(500)
-;         }
-
-;         if (!itemsClicked) {
-;             continue
-;         }
-
-;         StartTime := A_TickCount
-;         X1 := Round(rw * 0.2)
-;         Y1 := 0
-;         W_close := Round(rw * 1) - X1
-;         H_close := Round(rh * 0.4) - Y1
-
-;         Loop {
-;             resclose := AdvancedImageSearch("Resources\close_items.png", X1, Y1, W_close, H_close)
-
-;             if (resclose.status == "success" && resclose.score >= 0.85) {
-;                 openedMenu := true
-;                 savedCloseX := resclose.x
-;                 savedCloseY := resclose.y
-;                 break
-;             } 
-;             if (A_TickCount - StartTime > 4000) {
-;                 break
-;             }
-;             Sleep(500)
-;         }
-
-;         if (openedMenu) {
-;             break
-;         }
-;     }
-
-;     if (!openedMenu) {
-;         LogToConsole("Failed to equip towers! The macro can't see the towers menu! Reloading...", true, false)
-;         Sleep(400)
-;         SafeReload()
-;         return
-;     }
-
-;     srchX := ScaleX(484)
-;     srchY := ScaleY(229)
-
-;     StartTime := A_TickCount
-;     Loop {
-;         resBar := AdvancedImageSearch("Resources\searchbar_items.png", 0,0,Round(rh*0.5),Round(rh*0.5))
-;         if (resBar.status == "success" && resBar.score > 0.67) {
-;             srchX := resBar.x+30
-;             srchY := resBar.y
-;             break
-;         }
-;         if (A_TickCount - StartTime > 4000)
-;             break
-;         Sleep(200)
-;     }
-
-;     Click(srchX, srchY)
-;     Sleep(100)
-;     if (A_KeyDelay < 5) {
-;     SendInput("Sniper")
-;     } else {
-;         SendText("Sniper")
-;     }
-;     Sleep(200)
-;     Click(srchX+10, ScaleY(409))
-;     Sleep(100)
-
-;     X := Round(rw * 0.61)
-;     Y := ScaleY(830)
-;     X1 := Round(rw * 0.4)
-;     Y1 := Round(rh * 0.4)
-;     W := Round(rw * 0.9) - X1
-;     H := rh - Y1
-
-;     StartTime := A_TickCount
-;     getRobloxPos(,,&w,&h)
-;     baseScale := h / 1009
-;     Loop {
-;         resAlign := AdvancedImageSearch("Resources\equip.png", X1, Y1, W, H, 0.5 * baseScale, 1.4 * baseScale, 0.025)
-
-;         if (resAlign.status == "success" && resAlign.score > 0.4) {
-;             Y := resAlign.y+ScaleY(110)
-;         }
-
-;         offset := -30
-;         baseY := Y
-        
-;         MouseMove(X, Y+ScaleY(offset))
-
-;         oldMode := A_SendMode
-;         oldDelay := A_MouseDelay
-;         SendMode("Input")
-;         SetKeyDelay(5)
-
-;         MouseMove(X, Y+ScaleY(offset))
-
-;         while (offset <= 30) {
-;             cY := baseY + ScaleY(offset)
-
-;             MouseMove(X, cY)
-;             MouseClick("Left", X, cY,3)
-
-;             offset += 5
-;         }
-;         SendMode(oldMode)
-;         SetKeyDelay(oldDelay)
-
-;         failCount := 0
-        
-;         InnerStart := A_TickCount
-;         Loop {
-;             X1 := Round(rw * 0.4)
-;             Y1 := Round(rh * 0.5)
-;             W := Round(rw * 0.9) - X1
-;             H := rh - Y1
-
-;             getRobloxPos(,,&w,&h)
-;             baseScale := Round(h / 1009)
-
-;             resUnequip := AdvancedImageSearch("Resources\unequip.png", X1, Y1, W, H, 0.8 * baseScale, 1.4 * baseScale, 0.025)
-;             if (resUnequip.status == "success" && resUnequip.score > 0.63) {
-;                 if (PixelSearch(&uX, &uY, resUnequip.x-ScaleX(40), resUnequip.y-ScaleY(25), resUnequip.x+ScaleX(40), resUnequip.y+ScaleY(25), 0x7A797A, 5)) {
-;                     Click(resUnequip.x, resUnequip.y)
-;                     Sleep 20
-;                     MouseMove(resUnequip.x, resUnequip.y-ScaleY(80))
-;                     failCount := 0
-;                     break
-;                 } else {
-;                     failCount++
-;                     if (failCount >= 2) {
-;                         break 2
-;                     }
-;                     Sleep(200)
-;                     continue
-;                 }
-;             } else {
-;                 failCount++
-;                 if (failCount >= 2) {
-;                     break 2
-;                 }
-;             }
-;             if (A_TickCount - InnerStart > 3000)
-;                 break
-;             Sleep(200)
-;         }
-;     }
-    
-;     totalTowers := StrSplit(towers, ",").Length
-;     Loop Parse, towers, ","
-;     {
-;         i := A_Index 
-;         ActivateRoblox()
-;         tower := Trim(A_LoopField)
-
-;         goldtower := RegExMatch(tower, "i)\b(Golden|G\.|G)\b") ? true : false
-;         regulartower := RegExMatch(tower, "i)\b(Regular|R\.|R)\b") ? true : false
-
-;         towerToEnter := RegExReplace(tower, "i)\b(Golden|G\.|G|Regular|R\.|R)\b\s*|\.")
-;         towerToEnter := Trim(towerToEnter) 
-
-;         Researched := false
-
-;         Click(srchX, srchY)
-;         Sleep(100)
-;         if (A_KeyDelay < 5) {
-;         SendInput(towerToEnter)
-;         } else {
-;             SendText(towerToEnter)
-;         }
-;         Sleep(300)
-;         Click(srchX+10, ScaleY(409))
-;         Sleep(100)
-
-;         X1 := Round(rw * 0.4)
-;         Y1 := Round(rh * 0.5)
-;         W := Round(rw * 0.9) - X1
-;         H := rh - Y1
-
-;         TowerStart := A_TickCount
-;         Loop {
-;             getRobloxPos(,,&w,&h)
-;             baseScale := h / 1009
-
-;             resEquip := AdvancedImageSearch("Resources\equip.png", X1, Y1, W, H, 0.5 * baseScale, 1.4, 0.025)
-
-;             if (resEquip.status == "success" && resEquip.score > 0.4) {
-;                 If (PixelSearch(&eX, &eY, resEquip.x-40, resEquip.y-25, resEquip.x+40, resEquip.y+25, 0x45DC4A, 7)) {
-;                     Click(resEquip.x, resEquip.y)
-;                     if (i != totalTowers) {
-;                         Sleep 20
-;                         MouseMove(resEquip.x, resEquip.y-ScaleY(80))
-;                     }
-                    
-;                     if (goldtower) {
-;                         GoldStart := A_TickCount
-;                         Loop {
-;                             resGolden := AdvancedImageSearch("Resources\notgolden.png", X1, Y1, W, H) 
-;                             if (resGolden.status == "success" && resGolden.score > 0.55) {
-;                                 If (PixelSearch(&eX, &eY, resGolden.x-40, resGolden.y-25, resGolden.x+40, resGolden.y+25, 0x1E1E1E, 4)) {
-;                                     Click(resGolden.x, resGolden.y)
-;                                     Sleep(200)
-;                                     break
-;                                 }
-;                             }
-;                             if (A_TickCount - GoldStart > 1000)
-;                                 break
-;                             Sleep(400)
-;                         }
-;                     }
-                    
-;                     if (regulartower) {
-;                         RegStart := A_TickCount
-;                         Loop {
-;                             resGolden := AdvancedImageSearch("Resources\golden.png", X1, Y1, W, H, 0.4, 2) 
-;                             if (resGolden.status == "success" && resGolden.score > 0.55) {
-;                                 If (PixelSearch(&eX, &eY, resGolden.x-40, resGolden.y-25, resGolden.x+40, resGolden.y+25, 0xFFC11F, 8)) {
-;                                     Click(resGolden.x, resGolden.y)
-;                                     Sleep(200)
-;                                     break
-;                                 }
-;                             }
-;                             if (A_TickCount - RegStart > 1000)
-;                                 break
-;                             Sleep(400)
-;                         }
-;                     }
-;                     break
-;                 }
-;                 Sleep(100)
-;             }
-;             if (A_TickCount - TowerStart > 5000)
-;                 break
-;             if (A_TickCount - TowerStart > 2000 && !Researched) {
-;                 Researched := true
-;                 Click(srchX, srchY)
-;                 Sleep(100)
-;                 oldDelay := A_KeyDelay
-;                 SetKeyDelay(Round(A_KeyDelay*1.6))
-;                 if (A_KeyDelay < 5) {
-;                 SendInput(towerToEnter)
-;                 } else {
-;                     SendText(towerToEnter)
-;                 }
-;                 SetKeyDelay(oldDelay)
-;                 Sleep(300)
-;                 Click(srchX+10, ScaleY(409))
-;                 Sleep(100)
-                
-;             }
-;             Sleep(150)
-;         }
-;         Sleep(50)
-;     }
-;     X1 := Round(rw * 0.2)
-;     Y1 := 0
-;     W := Round(rw * 1) - X1
-;     H := Round(rh * 0.4) - Y1
-;     resclose := AdvancedImageSearch("Resources\close_items.png", X1, Y1, W, H)
-
-;     If (resclose.status = "success" && resclose.score >= 0.85) {
-;         Click(resclose.x, resclose.y)
-;     } else if (savedCloseX != 0 && savedCloseY != 0) {
-;         Click(savedCloseX, savedCloseY)
-;     }
-    
-;     LogToConsole("Successfully equipped towers: " towers, true, false)
-;     IniWrite(1, StateFile, "State", "Equipped")
-; }
 
 CheckRestart() {
     global IsRestarting, difficulty, UseRestartBtn, UsePlayAgainBtn, CollectPlaytimeRewards, requiredTowers, AutoEquip
@@ -5790,8 +5491,14 @@ checkCondition(*) {
 
 }
 
-SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
+SelectMap(readyX := ScaleX(963), readyY := ScaleY(838), attempt := 1) {
     global gamemap, difficulty, modifiers, CheckTheMap, LegacyMode
+
+    if (attempt > 3) {
+        LogToConsole("Failed to select map after 3 attempts! Reloading...", true)
+        SafeReload()
+        return
+    }
 
     getRobloxPos(,,&w,&h)
     readyX := Round(w*0.5)
@@ -5936,14 +5643,14 @@ SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
     } else {
         ActivateRoblox()
         Sleep(150)
+        Send("{sc039 down}")
         SendEvent("{sc01f down}") 
         Sleep(1900)
         SendEvent("{sc01f up}")
-        Sleep(700)
+        Send("{sc039 up}")
         SendEvent("{sc01e down}") 
         Sleep(1800)
         SendEvent("{sc01e up}")
-        Sleep(700)
 
         Loop 3 {
             e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h,1,1)
@@ -5957,7 +5664,7 @@ SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
 
         if !(e_pr.score >= 0.75) {
             LogToConsole("The macro can't see the E prompt (" e_pr.score "), retrying again... ", true) 
-            SelectMap(readyX, readyY)
+            SelectMap(readyX, readyY, attempt++)
             return
         }
 
@@ -5988,9 +5695,9 @@ SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
         }
 
         if (!foundsearchbar) {
-            LogToConsole("Can not found the search bar in the override map menu! Reloading..", true)
-            SafeReload()
-            return 
+            LogToConsole("Can not found the search bar in the override map menu! Retrying..", true)
+            SelectMap(readyX, readyY, attempt++)
+            return
         }        
 
         Sleep(100)
@@ -6078,15 +5785,8 @@ SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
         Sleep(1500)
         SendEvent("{sc020 up}")
         Sleep(600)
-        Loop 3 {
-            e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h,0.6,1.5)
 
-            if (e_pr.score >= 0.65) {
-                break
-            } else {
-                Sleep(150)
-            }
-        }
+        e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h,0.6,1.5)
 
         if !(e_pr.score >= 0.7) {
             LogToConsole("The macro can't see the E prompt (" e_pr.score "), moving slightly to the left... ", true) 
@@ -6094,17 +5794,30 @@ SelectMap(readyX := ScaleX(963), readyY := ScaleY(838)) {
             Sleep 300
             SendEvent("{sc01e up}") 
             Loop 3 {
-                e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h,0.6,1.5)
-
-                if (e_pr.score >= 0.65) {
+                e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h, 0.6, 1.5)
+                if (e_pr.score >= 0.7) {
                     break
-                } else {
+                }
+                Sleep(150)
+            }
+
+            if !(e_pr.score >= 0.7) {
+                LogToConsole("Still can't see the E prompt (" e_pr.score "), moving to the right... ", true) 
+                SendEvent("{sc020 down}") 
+                Sleep 600
+                SendEvent("{sc020 up}") 
+                Loop 3 {
+                    e_pr := AdvancedImageSearch("Resources\e_prompt.png", 0, 0, w, h, 0.6, 1.5)
+                    if (e_pr.score >= 0.7) {
+                        break
+                    }
                     Sleep(150)
                 }
-            }
-            if !(e_pr.score >= 0.7) {
-                LogToConsole("The macro can't see the E prompt (" e_pr.score "), reloading... ", true) 
-                SafeReload()
+
+                if !(e_pr.score >= 0.7) {
+                    LogToConsole("The macro can't see the E prompt (" e_pr.score "), reloading... ", true) 
+                    SafeReload()
+                }
             }
         }
 
@@ -6270,7 +5983,19 @@ waitReady() {
 
 activateTimescale() {
     global UseTimeScale, TimeScaleMode, TimeScaleMultiplier, difficulty, SettingsFile, AutorunStartTime, MultiplayerEnabled, TimescaleActive
+    static currentTimescale := "1x"
+    static steps := Map("1x", 0, "1.5x", 1, "2x", 2, "0x", 3, "0.5x", 4)
+
     if (MultiplayerEnabled) {
+        return
+    }
+
+    if (!TimescaleActive) {
+        currentTimescale := "1x"
+    }
+
+    TimeScaleMode := IsNumber(TimeScaleMultiplier) ? TimeScaleMultiplier "x" : TimeScaleMultiplier
+    if (!steps.Has(TimeScaleMode) || TimeScaleMode = currentTimescale) {
         return
     }
 
@@ -6286,46 +6011,53 @@ activateTimescale() {
             Send("{Down}")
             Sleep 10
         }
-        Loop 20 {
+        Loop 6 {
             Send("{Left}")
             Sleep 10
         }
-        Send("{Right}")
-        Sleep 10
-        Send("{Enter}")
 
-        Sleep(250)
+        taps := Mod(steps[TimeScaleMode] - steps[currentTimescale] + steps.Count, steps.Count)
 
-        res := AdvancedImageSearch("Resources/GetMore.png", Round(w * 0.25), Round(h * 0.45), Round(w * 0.50), Round(h * 0.55))
-        if (res.status = "success" && res.score >= 0.67) {
-            Click(res.x, res.y+55)
-            LogToConsole("Failed to activate timescale! You are out of tickets.", true, false)
-
-        } else {
-            res := AdvancedImageSearch("Resources/confirm.png", Round(w * 0.25), Round(h * 0.45), Round(w * 0.50), Round(h * 0.55))
-            if (res.status = "success" && res.score >= 0.67) {
-                Click(res.x, res.y)
-            } else {
-                LogToConsole("failed to activate timescale. the macro can't see the confirm/get more button... (" res.score ")", true)
-                SafeReload()
+        if (TimescaleActive) {
+            Loop (taps) {
+                Sleep(40)
+                Send("{Enter}")
             }
-
-            timescales := IniRead(StateFile, "State", "Timescale", 0)
-            timescales := timescales+1
-            LogToConsole("-1 Timescale ticket. Total Timescale Tickets Used: " timescales)
-            SendToWebhookInstant("[" runtime := FormatRuntime(AutorunStartTime) "] -1 Timescale ticket. `n-# Total Timescale Tickets Used: " . timescales, 12370112, false)
-            IniWrite(timescales, StateFile, "State", "Timescale")
-            TimescaleActive := true
-
+            currentTimescale := TimeScaleMode
+        } else {
+            Send("{Enter}")
             Sleep(250)
-            if (TimeScaleMode = "2x") {
-                Loop 2 {
-                    Sleep(20)
+
+            res := AdvancedImageSearch("Resources/GetMore.png", Round(w * 0.25), Round(h * 0.45), Round(w * 0.50), Round(h * 0.55))
+            if (res.status = "success" && res.score >= 0.67) {
+                Click(res.x, res.y+55)
+                LogToConsole("Failed to activate timescale! You are out of tickets.", true, false)
+
+            } else {
+                res := AdvancedImageSearch("Resources/confirm.png", Round(w * 0.25), Round(h * 0.45), Round(w * 0.50), Round(h * 0.55))
+                if (res.status = "success" && res.score >= 0.67) {
+                    Click(res.x, res.y)
+                    Sleep 1000
+                } else {
+                    LogToConsole("failed to activate timescale. the macro can't see the confirm/get more button... (" res.score ")", true)
+                    SafeReload()
+                }
+
+                Sleep(500)
+
+                Loop taps {
+                    Sleep(40)
                     Send("{Enter}")
                 }
-            } else if (TimeScaleMode = "1.5x") {
-                Sleep(20)
-                Send("{Enter}")
+                currentTimescale := TimeScaleMode
+
+                timescales := IniRead(StateFile, "State", "Timescale", 0)
+                timescales := timescales+1
+                LogToConsole("-1 Timescale ticket. Total Timescale Tickets Used: " timescales)
+                SendToWebhookInstant("[" runtime := FormatRuntime(AutorunStartTime) "] -1 Timescale ticket. `n-# Total Timescale Tickets Used: " . timescales, 12370112, false)
+                IniWrite(timescales, StateFile, "State", "Timescale")
+                TimescaleActive := true
+
             }
         }
 
@@ -6333,6 +6065,8 @@ activateTimescale() {
         Send("#")
     }
 }
+
+
 
 AlignCamera(move := true, skipZoom := false, log := true, align := true) {
     global
@@ -6427,7 +6161,7 @@ getSlots() {
 
 
 SpawnTower(X, Y, slotNumber, towerID) {
-    global Towers, LastOpenedTowerID, CancelPlacementKey, canUseAbility, UseNumbersForHotbar, Slots
+    global Towers, LastOpenedTowerID, CancelPlacementKey, canUseAbility, UseNumbersForHotbar, Slots, canSkip
     LogToConsole("Placing tower " towerID " (slot " slotNumber ") at x:" X " y:" Y "...")
 
     X := sX(X, StrategyWidth)
@@ -6463,11 +6197,13 @@ SpawnTower(X, Y, slotNumber, towerID) {
 
         Sleep((PotatoMode = 1) ? 100 : 30)
         
+        canSkip := false
         MouseMove(X, Y, A_DefaultMouseSpeed)
         Sleep((PotatoMode = 1) ? 100 : 40)
         MouseClick()
         Sleep(100)
         SendEvent("{" CancelPlacementKey "}")
+        canSkip := true
 
         placedSuccessfully := waitForTowerUI(&resV2)
 
@@ -6826,19 +6562,23 @@ CheckPopups(*) {
 }
 
 UseAbilities(*) {
-    global ChainKey, BeatKey, CaravanKey, CancelPlacementKey, TimeScaleMultiplier, AutoSkip, AbilitySpam
-    global autoChain, autoCaravan, autoDropTheBeat, Commander, unfocusX, unfocusY, canUseAbility
-    global LastOpenedTowerID, Towers, TimescaleActive, needtocheckTowerUI
+    global
     static LastChainTime := 0, LastDropTime := 0, LastCaravanTime := 0
-
-    if (!canUseAbility) {
-        return
-    }
 
     multiplier := 1
     if (TimescaleActive) {
     multiplier := TimescaleMultiplier
     } 
+
+    timescale := Number(RegExReplace(timescale, "[^0-9.]"))
+    if (timescale != false && IsNumber(timescale) && Number(timescale) != TimeScaleMultiplier && TimescaleActive) {
+        TimeScaleMultiplier := Number(timescale)
+        activateTimescale()
+    }
+
+    if (multiplier <= 0) {
+        return
+    }
 
     caravanInterval := 26
     chainInterval := 14
@@ -6848,7 +6588,7 @@ UseAbilities(*) {
         chainInterval := 10
     }
 
-    if (AutoSkip = "ON") {
+    if (AutoSkip = "ON" && canSkip) {
         res := AdvancedImageSearch("Resources/Skip.png", Round(A_ScreenWidth * 0.3), 0, Round(A_ScreenWidth * 0.7), Round(A_ScreenHeight * 0.35), 0.5, 1.5)
         if (res.status = "success" && res.score >= 0.65) {
             Sleep(200)
@@ -6863,6 +6603,10 @@ UseAbilities(*) {
                 LogToConsole("skipped wave")
             }
         }
+    }
+
+    if (!canUseAbility) {
+        return
     }
 
     if (autoChain = "ON" && Commander && (A_TickCount - LastChainTime > chainInterval * 1000 / multiplier)) {
@@ -6938,13 +6682,13 @@ UseAbilities(*) {
             y1 := Round(h * 0.18)
             x2 := Round(w * 0.7)
             y2 := Round(h * 0.3)
-            if (ImageSearch(&fx,&fy,x1,y1,x2,y2, "*Trans000000 *50 " A_WorkingDir "/Resources/stunned.png") || ReadMessage(["error", "that", "cannot", "cann", "activated", "while", "stunned"],,["need", "more", "to"],"\$|\d")) {
-                LogToConsole("Failed to use Drop the Beat! The tower is stunned! Retrying...")
-                Sleep 4400
-            } else {    
+            ; if (ImageSearch(&fx,&fy,x1,y1,x2,y2, "*Trans000000 *50 " A_WorkingDir "/Resources/stunned.png") || ReadMessage(["error", "that", "cannot", "cann", "activated", "while", "stunned"],,["need", "more", "to"],"\$|\d")) {
+                ; LogToConsole("Failed to use Drop the Beat! The tower is stunned! Retrying...")
+                ; Sleep 4400
+            ; } else {    
                 LogToConsole("Successfully used Drop the Beat")
                 break
-            }
+            ; }
         }
 
         if (LastOpenedTowerID != "" && LastOpenedTowerID != "DJ") {
@@ -7496,7 +7240,7 @@ claimPlaytimeRewards() {
             
             Click(cx, cy)
             rewardsCollected := true
-            Sleep(500)
+            Sleep(1200)
 
             Loop {
                 resConfirm := AdvancedImageSearch("Resources/claimreward.png", Round(w*0.25), Round(h*0.5), Round(w*0.5), Round(h*0.5),,1.5)
@@ -7504,9 +7248,9 @@ claimPlaytimeRewards() {
                 if (resConfirm.status == "success" && resConfirm.score > 0.65) {
                     Click(resConfirm.x, resConfirm.y)
                     MouseMove(ScaleX(unfocusX), ScaleY(unfocusY))
-                    Sleep(800)
+                    Sleep(900)
                 } else {
-                    Sleep(600)
+                    Sleep(700)
                     resConfirm := AdvancedImageSearch("Resources/claimreward.png", Round(w*0.25), Round(h*0.5), Round(w*0.5), Round(h*0.5),,1.5)
                     if (resConfirm.status == "success" && resConfirm.score > 0.65) {
                         continue
@@ -8479,4 +8223,11 @@ ProcessCommands(*) {
     }
     
     command_buffer := []
+}
+
+Clipboard(text, paste := true) {
+    A_Clipboard := text
+    if (paste) {
+        Send("^v")
+    }
 }
